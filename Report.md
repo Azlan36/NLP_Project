@@ -232,11 +232,80 @@ The analysis component employs a hierarchical two-stage classification approach:
 **SVM Analysis Results:**
 
 | Class | Precision | Recall | F1-Score | Support |
-|-------|-----------|--------|----------|---------|
+|-------|-----------|--------|----------|---------||
 | Left | 0.65 | 0.80 | 0.72 | 501 |
 | Right | 0.71 | 0.03 | 0.06 | 156 |
 | Center | 0.66 | 0.71 | 0.69 | 463 |
 | **Overall** | **0.67** | **0.66** | **0.61** | **1,120** |
+
+**RoBERTa Analysis Results:**
+
+*Experiment 1 (Learning Rate: 2e-5, 3 Epochs):*
+
+| Epoch | Training Loss | Validation Loss | Accuracy |
+|-------|---------------|-----------------|----------|
+| 1 | 0.8527 | 0.7451 | 61.00% |
+| 2 | 0.7550 | 0.6935 | 65.14% |
+| 3 | 0.5991 | 0.6760 | **67.86%** |
+
+*Experiment 2 (Learning Rate: 5e-6, 4 Epochs, 15,000+ rows):*
+
+| Epoch | Training Loss | Validation Loss | Accuracy | F1-Score |
+|-------|---------------|-----------------|----------|----------|
+| 1 | 0.0559 | 1.7264 | 60.26% | 58.55% |
+| 2 | 0.0312 | 2.0360 | 60.54% | 59.02% |
+| 3 | 0.0281 | 2.2152 | 60.54% | 58.72% |
+| 4 | 0.0223 | 2.3158 | 59.97% | 58.17% |
+
+*Experiment 3 (Learning Rate: 2e-5, 3 Epochs, ~12,000 rows):*
+
+| Epoch | Training Loss | Validation Loss | Accuracy | F1-Score |
+|-------|---------------|-----------------|----------|----------|
+| 1 | 1.1378 | 0.9278 | 56.43% | 50.43% |
+| 2 | 0.9014 | 0.8572 | 60.36% | 59.40% |
+| 3 | 0.6666 | 0.7819 | **64.36%** | **63.86%** |
+
+**Random Forest (Multi-output) Analysis Results:**
+
+*Phase 1: Bias Type Classification*
+
+| Class | Precision | Recall | F1-Score | Support |
+|-------|-----------|--------|----------|---------||
+| Left | 0.68 | 0.77 | 0.72 | 641 |
+| Right | 0.38 | 0.08 | 0.14 | 181 |
+| Center | 0.65 | 0.71 | 0.68 | 578 |
+| **Overall** | **0.63** | **0.66** | **0.63** | **1,400** |
+
+Accuracy: **65.93%**
+
+Confusion Matrix:
+```
+            Left  Right  Center
+Left         496      4     141
+Right         87     15      79
+Center       146     20     412
+```
+
+**Random Forest (Dual-Phase) Analysis Results:**
+
+*Phase 1: Bias Type Classification*
+
+| Class | Precision | Recall | F1-Score | Support |
+|-------|-----------|--------|----------|---------||
+| Left | 0.68 | 0.76 | 0.72 | 641 |
+| Right | 0.41 | 0.12 | 0.18 | 181 |
+| Center | 0.65 | 0.71 | 0.68 | 578 |
+| **Overall** | **0.63** | **0.66** | **0.63** | **1,400** |
+
+Accuracy: **65.57%**
+
+Confusion Matrix:
+```
+            Left  Right  Center
+Left         486     10     145
+Right         81     21      79
+Center       147     20     411
+```
 
 **Stage 2: Subtype Classification**
 
@@ -247,7 +316,7 @@ The analysis component employs a hierarchical two-stage classification approach:
 **SVM Subtype Analysis:**
 
 | Class | Label | Precision | Recall | F1-Score | Support |
-|-------|-------|-----------|--------|----------|---------|
+|-------|-------|-----------|--------|----------|---------||
 | 0 | Capitalist | 0.88 | 0.89 | 0.88 | 204 |
 | 1 | Center | 0.97 | 0.98 | 0.97 | 203 |
 | 2 | Conservative | 0.89 | 0.87 | 0.88 | 171 |
@@ -256,12 +325,118 @@ The analysis component employs a hierarchical two-stage classification approach:
 | 5 | Secular | 0.95 | 0.95 | 0.95 | 208 |
 | 6 | Socialist | 0.74 | 0.88 | 0.80 | 218 |
 | **Macro Avg** | - | **0.90** | **0.90** | **0.90** | **1,400** |
+| **Weighted Avg** | - | **0.89** | **0.89** | **0.89** | **1,400** |
+
+Accuracy: **89.43%**
+
+Confusion Matrix:
+```
+              0    1    2    3    4    5    6
+Capitalist  181    6   17    0    0    0    0
+Center        4  198    1    0    0    0    0
+Conservative 21    1  149    0    0    0    0
+Liberal       0    0    0  181    0    0    0
+Nationalist   0    0    0    0  153    3   59
+Secular       0    0    0    0    1  198    9
+Socialist     0    0    0    0   19    7  192
+```
+
+**RoBERTa Subtype Analysis:**
+
+*Overall Performance Metrics:*
+- Accuracy: **60.54%**
+- Precision: **64.92%**
+- Recall: **60.54%**
+- F1-Score: **59.02%**
+
+*Detailed Classification Report (702 test samples):*
+
+| Class | Label | Precision | Recall | F1-Score | Support |
+|-------|-------|-----------|--------|----------|---------||
+| 0 | Capitalist | 0.63 | 0.91 | 0.74 | 99 |
+| 1 | Center | 0.92 | 0.23 | 0.37 | 99 |
+| 2 | Conservative | 0.36 | 0.35 | 0.35 | 103 |
+| 3 | Liberal | 0.63 | 0.59 | 0.61 | 97 |
+| 4 | Nationalist | 0.75 | 0.81 | 0.78 | 101 |
+| 5 | Secular | 0.80 | 0.65 | 0.72 | 101 |
+| 6 | Socialist | 0.47 | 0.70 | 0.56 | 102 |
+| **Macro Avg** | - | **0.65** | **0.61** | **0.59** | **702** |
+| **Weighted Avg** | - | **0.65** | **0.61** | **0.59** | **702** |
+
+**Random Forest (Multi-output) Subtype Analysis:**
+
+*Overall Performance:*
+- Accuracy: **60.50%**
+- Macro Average: Precision 0.58, Recall 0.61, F1-Score 0.59
+- Weighted Average: Precision 0.58, Recall 0.60, F1-Score 0.59
+
+*Detailed Classification Report:*
+
+| Class | Label | Precision | Recall | F1-Score | Support |
+|-------|-------|-----------|--------|----------|---------||
+| 0 | Capitalist | 0.38 | 0.27 | 0.32 | 204 |
+| 1 | Center | 0.83 | 0.96 | 0.89 | 203 |
+| 2 | Conservative | 0.57 | 0.83 | 0.68 | 171 |
+| 3 | Liberal | 0.35 | 0.33 | 0.34 | 181 |
+| 4 | Nationalist | 0.42 | 0.30 | 0.35 | 215 |
+| 5 | Secular | 0.96 | 0.95 | 0.95 | 208 |
+| 6 | Socialist | 0.54 | 0.61 | 0.57 | 218 |
+| **Macro Avg** | - | **0.58** | **0.61** | **0.59** | **1,400** |
+| **Weighted Avg** | - | **0.58** | **0.60** | **0.59** | **1,400** |
+
+Confusion Matrix:
+```
+              0    1    2    3    4    5    6
+Capitalist   55    6   15   52   43    4   29
+Center        0  195    0    0    1    1    6
+Conservative  4    0  142    0    2    1   22
+Liberal      40    9   24   60   27    1   20
+Nationalist  37    7   24   51   64    0   32
+Secular       0    0    4    0    3  198    3
+Socialist     7   18   39    8   11    2  133
+```
+
+**Random Forest (Dual-Phase) Subtype Analysis:**
+
+*Overall Performance:*
+- Accuracy: **88.21%**
+- Macro Average: Precision 0.89, Recall 0.89, F1-Score 0.88
+- Weighted Average: Precision 0.89, Recall 0.88, F1-Score 0.88
+
+*Detailed Classification Report:*
+
+| Class | Label | Precision | Recall | F1-Score | Support |
+|-------|-------|-----------|--------|----------|---------||
+| 0 | Capitalist | 0.90 | 0.83 | 0.87 | 204 |
+| 1 | Center | 0.89 | 0.97 | 0.93 | 203 |
+| 2 | Conservative | 0.80 | 0.91 | 0.85 | 171 |
+| 3 | Liberal | 0.98 | 0.94 | 0.96 | 181 |
+| 4 | Nationalist | 0.91 | 0.70 | 0.79 | 215 |
+| 5 | Secular | 0.99 | 0.95 | 0.97 | 208 |
+| 6 | Socialist | 0.75 | 0.89 | 0.82 | 218 |
+| **Macro Avg** | - | **0.89** | **0.89** | **0.88** | **1,400** |
+| **Weighted Avg** | - | **0.89** | **0.88** | **0.88** | **1,400** |
+
+Confusion Matrix:
+```
+              0    1    2    3    4    5    6
+Capitalist  170    8   24    2    0    0    0
+Center        5  196    2    0    0    0    0
+Conservative 13    2  156    0    0    0    0
+Liberal       0    5    5  171    0    0    0
+Nationalist   0    3    3    2  150    1   56
+Secular       0    0    1    0    1  198    8
+Socialist     0    6    3    0   13    2  194
+```
 
 **Key Findings:**
 
-- Deep learning models (BERT, RoBERTa) excelled at primary bias classification but struggled with granular subtype classification
-- Traditional ML models (SVM, Random Forest) achieved superior performance on subtype classification due to explicit feature engineering
-- Hierarchical approach combining Phase 1 and Phase 2 provides comprehensive analysis
+- **Deep Learning Performance:** BERT achieved the highest Phase 1 accuracy (70.43%), while RoBERTa reached 67.86% but struggled with subtype classification (60.54%)
+- **Traditional ML Superiority:** SVM and Random Forest Dual-Phase models achieved superior Phase 2 performance (~88-89%) compared to deep learning models (~45-60%)
+- **Multi-output vs Dual-Phase:** Dual-phase approach (88.21%) significantly outperformed multi-output approach (60.50%) for Random Forest, demonstrating the benefit of hierarchical classification
+- **Class-Specific Performance:** Liberal class achieved perfect classification (1.00 precision/recall) in SVM, while Right-wing articles showed consistently lower recall across models
+- **Feature Engineering Impact:** Traditional ML models benefited from explicit TF-IDF features combined with predicted bias, while transformers relied solely on learned representations
+- **Training Stability:** RoBERTa showed increasing validation loss across epochs despite decreasing training loss, indicating overfitting concerns
 
 ### 3.3 Visualization
 
@@ -484,22 +659,4 @@ The Political Bias Analyzer successfully demonstrates the application of advance
 
 Future enhancements focusing on model improvements, expanded datasets, and enhanced user features will further solidify the Political Bias Analyzer as an essential tool for navigating today's complex media landscape.
 
----
 
-**References**
-
-1. Devlin, J., Chang, M. W., Lee, K., & Toutanova, K. (2019). BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding. *NAACL-HLT*.
-
-2. Liu, Y., et al. (2019). RoBERTa: A Robustly Optimized BERT Pretraining Approach. *arXiv preprint arXiv:1907.11692*.
-
-3. Cortes, C., & Vapnik, V. (1995). Support-Vector Networks. *Machine Learning*, 20(3), 273-297.
-
-4. Breiman, L. (2001). Random Forests. *Machine Learning*, 45(1), 5-32.
-
-5. Hugging Face Transformers Documentation. (2024). https://huggingface.co/docs/transformers/
-
-6. Streamlit Documentation. (2024). https://docs.streamlit.io/
-
-7. Firecrawl API Documentation. (2024). https://docs.firecrawl.dev/
-
-8. Political Bias Dataset. final_validated.csv (26,810 labeled news articles)
